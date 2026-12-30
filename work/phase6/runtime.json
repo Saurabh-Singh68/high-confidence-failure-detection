@@ -1,0 +1,10 @@
+{
+  "python": "3.13.3 (tags/v3.13.3:6280bb5, Apr  8 2025, 14:47:33) [MSC v.1943 64 bit (AMD64)]",
+  "torch": "2.14.1+cu130",
+  "vision": "0.29.1+cu130",
+  "device": "cuda",
+  "numpy": "2.5.5",
+  "oxford_validation_n": 496,
+  "mean_IoU": 0.6733454383467514,
+  "valid_masks": 447
+}

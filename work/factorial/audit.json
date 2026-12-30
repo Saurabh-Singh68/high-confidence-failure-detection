@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "split_counts": {
+    "fit": 2019,
+    "det": 1157,
+    "val": 496,
+    "test": 3659
+  },
+  "auc_checks": 138
+}

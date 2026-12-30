@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.tmp
+work/phase6/raw/*.parquet
+work/phase6/raw/*.pth
+work/phase6/cuda/

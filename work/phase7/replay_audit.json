@@ -1,0 +1,7 @@
+{
+  "scores.csv": true,
+  "macro.csv": true,
+  "asrs_groups.csv": true,
+  "mask_exclusions.csv": true,
+  "paired.csv": true
+}

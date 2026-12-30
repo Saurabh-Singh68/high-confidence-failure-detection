@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "distance_pairs": 1856,
+  "max_canary_difference": 4.440892098500626e-16,
+  "ranking_pairs": 88,
+  "lists": 88
+}

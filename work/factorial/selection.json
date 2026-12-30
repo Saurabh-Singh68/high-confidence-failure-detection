@@ -1,0 +1,57 @@
+{
+  "best": "M1",
+  "tuning": [
+    {
+      "method": "M0",
+      "grid_choice": 0.01
+    },
+    {
+      "method": "M1",
+      "grid_choice": 0.1
+    },
+    {
+      "method": "M1_strength",
+      "grid_choice": 0.01
+    },
+    {
+      "method": "M2",
+      "grid_choice": 0.01
+    },
+    {
+      "method": "M1_equal_calls",
+      "grid_choice": 0.01
+    },
+    {
+      "method": "Raw_joint",
+      "grid_choice": 0.01
+    },
+    {
+      "method": "Matched_levels",
+      "grid_choice": 0.01
+    },
+    {
+      "method": "M2_background",
+      "grid_choice": 0.01
+    },
+    {
+      "method": "PCA_residual",
+      "grid_choice": 0.01
+    },
+    {
+      "method": "M2_PCA_background",
+      "grid_choice": 0.01
+    },
+    {
+      "method": "Flip_drop",
+      "grid_choice": 0.01
+    },
+    {
+      "method": "Flip_drop_JSD",
+      "grid_choice": 0.01
+    },
+    {
+      "method": "Bahat_MLP",
+      "grid_choice": 0.01
+    }
+  ]
+}

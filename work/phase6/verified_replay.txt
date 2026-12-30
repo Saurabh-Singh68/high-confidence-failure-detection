@@ -1,0 +1,13 @@
+A clean eligible 1877
+A blur eligible 1188
+A noise eligible 1372
+A motion eligible 941
+B clean eligible 3434
+B blur eligible 1857
+B noise eligible 2567
+B motion eligible 1622
+1 {'pass'}
+2 {'insufficient', 'pass', 'fail'}
+3 {'insufficient', 'pass'}
+{'coverage.csv': True, 'ranking.csv': True, 'review.csv': True, 'paired.csv': True, 'tradeoff.csv': True, 'decisions.csv': True, 'macro.csv': True, 'tests.csv': True}
+All statistical tables match.

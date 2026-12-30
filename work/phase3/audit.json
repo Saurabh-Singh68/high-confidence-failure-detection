@@ -1,0 +1,34 @@
+{
+  "verified": [
+    {
+      "split": "test",
+      "cutoff": "90",
+      "selected": 119,
+      "checked_policies": 11
+    },
+    {
+      "split": "test",
+      "cutoff": "99",
+      "selected": 42,
+      "checked_policies": 11
+    },
+    {
+      "split": "test_jpeg",
+      "cutoff": "90",
+      "selected": 68,
+      "checked_policies": 11
+    },
+    {
+      "split": "test_jpeg",
+      "cutoff": "99",
+      "selected": 16,
+      "checked_policies": 11
+    }
+  ],
+  "leave_one_out_B_slots": {
+    "0": 2,
+    "2": 1,
+    "3": 3,
+    "4": 162
+  }
+}

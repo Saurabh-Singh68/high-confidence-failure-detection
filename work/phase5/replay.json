@@ -1,0 +1,31 @@
+{
+  "replay": "Isolated folder, same Python environment",
+  "inputs": [
+    "bank.npz",
+    "det.npz",
+    "val.npz",
+    "allval.npz",
+    "test.npz",
+    "test_jpeg.npz",
+    "model.py",
+    "evaluate.py",
+    "audit.py",
+    "report.py"
+  ],
+  "identical_bytes": {
+    "grid.csv": true,
+    "crossfit.csv": true,
+    "freeze.json": true,
+    "frozen.npz": true,
+    "scores.csv": true,
+    "ranking.csv": true,
+    "review.csv": true,
+    "paired_ranking.csv": true,
+    "paired_review.csv": true,
+    "cases.csv": true,
+    "decisions.csv": true,
+    "audit.json": true,
+    "birman.csv": true,
+    "Phase5.html": true
+  }
+}

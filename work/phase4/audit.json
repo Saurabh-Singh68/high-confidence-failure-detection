@@ -1,0 +1,7 @@
+{
+  "checked_query_views": 3712,
+  "max_abs_gap_difference": 4.022716415530425e-08,
+  "checked_AUROC_AP_pairs": 56,
+  "checked_lists": 36,
+  "passed": true
+}

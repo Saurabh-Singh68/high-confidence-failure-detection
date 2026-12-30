@@ -1,0 +1,29 @@
+{
+  "val": {
+    "total": 496,
+    "accuracy": 0.5060483870967742,
+    "high": 168,
+    "errors": 43,
+    "zero_zoom": 129,
+    "rms_max_gap": 5.960464477539063e-08,
+    "rms_unmatched": 0
+  },
+  "test": {
+    "total": 3659,
+    "accuracy": 0.4493030882754851,
+    "high": 1181,
+    "errors": 322,
+    "zero_zoom": 848,
+    "rms_max_gap": 5.960464477539063e-08,
+    "rms_unmatched": 0
+  },
+  "test_jpeg": {
+    "total": 3659,
+    "accuracy": 0.27275211806504507,
+    "high": 675,
+    "errors": 309,
+    "zero_zoom": 489,
+    "rms_max_gap": 5.960464477539063e-08,
+    "rms_unmatched": 0
+  }
+}

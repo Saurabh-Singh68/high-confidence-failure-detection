@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "external_candidates": 10427,
+  "screening": {
+    "keep": 10291,
+    "external": 81,
+    "Oxford": 55
+  },
+  "eligible_score_rows": 20178,
+  "review_lists": 224,
+  "metric_pairs": 224,
+  "max_logistic_difference": 8.326672684688674e-16,
+  "expanded_synthetic_bootstraps_checked": 120
+}

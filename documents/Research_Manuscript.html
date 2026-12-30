@@ -1,0 +1,411 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Phase 7 manuscript</title><style>body{background:#f3f4ef;color:#18333d;font:16px/1.55 Segoe UI,sans-serif;margin:0}main{max-width:1050px;margin:auto;padding:48px;background:white}h1{font: bold 44px/1.12 Georgia}h2{border-top:1px solid #bdcfcf;padding-top:20px;margin-top:32px}table{border-collapse:collapse;width:100%;font-size:13px;display:block;overflow:auto}th,td{padding:6px 8px;border-bottom:1px solid #c8d9dc;text-align:left}th{background:#173d45;color:white}a{color:#065f57}p{max-width:95ch}@media print{main{padding:0}body{font-size:10pt}table{font-size:8pt}h1{font-size:22pt}}</style><main><h1>When Stable Predictions Are Wrong: Detecting High-Confidence Classification Failures Under Limited Review Budgets</h1>
+<p>Working manuscript — High-Confidence Incorrect Prediction Detection Under Distribution Shift</p>
+<h2>Abstract</h2>
+<p>Image classifiers can give highly confident incorrect predictions that retain their predicted class under controlled image transformations. We investigate whether foreground-specific reference evidence improves post-hoc error detection and whether a fixed review budget can expose stable errors. Our detector, F4, combines confidence and transformation statistics with relative class support from full-image and foreground embeddings of a frozen classifier. In an exploratory Oxford-IIIT Pet study, representation evidence improved error ranking, while a global ranking missed transformation-stable errors at a 10% review budget. We froze the feature definition and evaluated it on 10,291 duplicate-screened external Tsinghua Dogs images spanning 21 breeds, using SqueezeNet 1.1 and ResNet-18 under three fixed corruptions. Among mask-eligible high-confidence predictions, F4 improved mean error AUROC over the strongest of six planned comparators from 0.7031 to 0.7386 and from 0.7708 to 0.8091, respectively. A retrospective comparison with a multiclass FALCON-style adaptation yielded similar overall AUROC for ResNet-18 (0.8039), with a larger stable-subgroup difference. Proportional allocation of review slots increased mean stable-error recall from zero to 51.56% on ResNet-18, with mean total recall loss of 0.38 percentage points, satisfying a prespecified two-point tolerance. SqueezeNet had insufficient distinct stable errors for the corresponding confirmatory decision. These findings support foreground-aware ranking and identify an operational trade-off within fine-grained pet classification.</p>
+<h2>1. Introduction</h2>
+<p>High confidence can coexist with misclassification under shift. Selective classification addresses uncertainty by referring a subset of predictions for human review. A detector's AUROC reflects pairwise ranking across a cohort. Operational performance at a fixed review capacity depends on the location of errors in the highest-risk tail. In particular, the same detector may rank incorrect stable predictions above correct stable predictions while prioritizing unstable errors globally.</p>
+<p>We examine three specific empirical contributions: a foreground-aware fusion of controlled prediction behaviour and class-reference evidence, characterization of high-confidence errors whose labels persist under 39 probes, and evaluation of stability-conditioned review with an explicit total-recall tolerance. The study uses post-hoc failure detection over trained classifiers.</p>
+<h2>2. Related work and positioning</h2>
+<p>Trust Score compares classifier predictions with nearby reference classes [1]. Deep k-Nearest Neighbors evaluates label support across learned representations [2]. Prior background-intervention studies show that contextual information can affect object classification [3]. Test-time augmentation has also been used for confidence estimation and anomaly detection [4,5].</p>
+<p>The closest overlap concerns structured combinations of certainty, reference support and perturbation behaviour. FALCON-Discover studies such combinations in binary tabular benchmarks and reports capture of false-confidence events under fixed review fractions [6]. DCF examines the additional predictive information of label stability and confidence deviation and supplies a margin-based no-flip analysis [7]. ASRS studies representation sensitivity to rotations and validation-anchored subgroups in chest radiograph models [8]. CANARY introduces predicted-class residual typicality for failure detection [9]. Selective classification has previously been shown to affect subgroup disparities [10].</p>
+<p>The literature supports each broad component. Our specific focus is relative support in two spatial views and the resulting review allocation for the observable zero-flip subgroup. The targeted assessment found no exact equivalent among the examined sources. Priority remains uncertain and needs further literature verification before submission.</p>
+<h2>3. Method</h2>
+<p>Let the frozen classifier output probabilities p(x) over 37 classes. Write h(x) for the top predicted class, c(x) for its probability, and E(x)=1 when h(x) differs from the annotated label. Evaluation is conditional on c(x)≥0.90, with ≥0.99 descriptive.</p>
+<p>M1 includes six original-output and dropout statistics: maximum probability, probability margin, logit margin, entropy, and mean and standard deviation of the original predicted class probability under ten dropout draws. For each of ten probe families, average four statistics across three strengths: flip indicator, signed confidence drop of the original class, Jensen–Shannon divergence in bits, and logit-margin drop against the original runner-up. This gives 46 features. The probe families are background blur, brightness, contrast, saturation, neutral background, context replacement, two translations, zoom out and constrained zoom in. Nine joint blur–brightness probes complete the 39-probe set for the stability indicator G(x).</p>
+<p>For each view v (full and foreground), let s_v,c(x) be the mean of the five largest cosine similarities between the normalized standardized encoder embedding and reference embeddings for class c. The reference bank contains classifier-training photos with annotated breed labels. F4 adds two scores R_v(x)=max_{c≠h(x)} s_v,c(x)−s_v,h(x)(x). Foreground images retain annotated subject and border pixels and replace background with mid-gray during fitting. External evaluation uses fixed automatically obtained masks. A standardized logistic detector is fitted on eligible development samples. C is selected from {0.01, 0.1, 1} by clean validation AUROC.</p>
+<p>Define G(x)=1 when all 39 probe labels equal h(x). For a cohort of n eligible predictions, the review capacity is k=ceil(0.1n). Global review selects the k largest risks. Proportional review assigns round-half-up(k × mean(G)) slots to the stable subgroup and the rest to the unstable subgroup. Each subgroup is ranked by detector risk. Both policies use exactly k reviews.</p>
+<h2>4. Experimental protocol</h2>
+<p>The five-phase exploratory Oxford study used 2,019 classifier-fit, 1,157 detector-fit, 496 validation and 3,659 eligible-mask official test photos. The original classifier is a frozen ImageNet SqueezeNet 1.1 encoder with a trained 37-class dropout-linear head. The external architecture uses frozen ImageNet ResNet-18 and the same head fitting recipe. The detector was selected using clean validation before external scoring. F4 coefficients are archived for SqueezeNet and fitted on Oxford development data for ResNet-18.</p>
+<p>Both partitions of a pinned Tsinghua Dogs mirror [11] were used exclusively for external evaluation. Twenty-one unambiguous breed correspondences were selected. An RGB and perceptual-hash screen including reflections removed 55 Oxford matches and 81 within-source matches, leaving 10,291 of 10,427 candidates. Class frequency is imbalanced. The original 37 outputs are retained. Images are resized to 96×96. Three independent corruption views use Gaussian blur (σ=1.2 px), Gaussian noise (σ=0.04 on [0,1]), and horizontal motion blur (7 px). A pretrained LRASPP MobileNetV3 model supplies cat-or-dog masks. Area must be strictly between 2% and 98%. Oxford validation mask IoU was 0.673.</p>
+<p>The external study compared 1−MSP, mean confidence drop, M1, Trust Score, CANARY-Pet, M1+Trust and F4. CANARY-Pet uses five neighbors because the original 100 cannot be obtained from the small breed banks. All comparisons use matched eligible samples and review capacity per architecture and condition. Different test-time computation and calibration requirements remain.</p>
+<p>The primary statistics are equally weighted means over the three corrupted ≥90% cohorts. We use 2,000 paired source-photo bootstraps with reranking, recomputing quotas each replicate. For each of three conjunction hypotheses, a one-sided lower bound at α=0.05/3 must exceed zero for every required improvement; H6.3 additionally requires the lower bound on total recall change to exceed −0.02. Each relevant group needs at least 50 distinct correct and 50 distinct incorrect photos across shifts and ten per shift. Both architectures must pass. The protocol was locally timestamped and hashed before external scoring.</p>
+<h2>5. Confirmatory results</h2>
+<table>
+<thead>
+<tr>
+<th>Architecture</th>
+<th>Method</th>
+<th>Overall AUROC [95% CI]</th>
+<th>Stable AUROC [95% CI]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>MSP</td>
+<td>0.6494 [0.6280, 0.6723]</td>
+<td>0.6358 [0.5026, 0.7569]</td>
+</tr>
+<tr>
+<td>A</td>
+<td>Drop</td>
+<td>0.6788 [0.6564, 0.7008]</td>
+<td>0.7595 [0.6418, 0.8547]</td>
+</tr>
+<tr>
+<td>A</td>
+<td>B1</td>
+<td>0.7031 [0.6821, 0.7243]</td>
+<td>0.7077 [0.5775, 0.8155]</td>
+</tr>
+<tr>
+<td>A</td>
+<td>B2</td>
+<td>0.6459 [0.6230, 0.6681]</td>
+<td>0.5860 [0.4567, 0.7116]</td>
+</tr>
+<tr>
+<td>A</td>
+<td>B3</td>
+<td>0.6189 [0.5952, 0.6415]</td>
+<td>0.5394 [0.4020, 0.6763]</td>
+</tr>
+<tr>
+<td>A</td>
+<td>B4</td>
+<td>0.7006 [0.6795, 0.7212]</td>
+<td>0.7335 [0.6114, 0.8310]</td>
+</tr>
+<tr>
+<td>A</td>
+<td>F4</td>
+<td>0.7386 [0.7193, 0.7590]</td>
+<td>0.7422 [0.6309, 0.8357]</td>
+</tr>
+<tr>
+<td>B</td>
+<td>MSP</td>
+<td>0.7034 [0.6882, 0.7180]</td>
+<td>0.7746 [0.7135, 0.8302]</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Drop</td>
+<td>0.7312 [0.7154, 0.7458]</td>
+<td>0.7226 [0.6198, 0.8251]</td>
+</tr>
+<tr>
+<td>B</td>
+<td>B1</td>
+<td>0.7433 [0.7289, 0.7582]</td>
+<td>0.8033 [0.7464, 0.8578]</td>
+</tr>
+<tr>
+<td>B</td>
+<td>B2</td>
+<td>0.7668 [0.7527, 0.7810]</td>
+<td>0.8166 [0.7572, 0.8684]</td>
+</tr>
+<tr>
+<td>B</td>
+<td>B3</td>
+<td>0.7022 [0.6863, 0.7169]</td>
+<td>0.7564 [0.6932, 0.8173]</td>
+</tr>
+<tr>
+<td>B</td>
+<td>B4</td>
+<td>0.7708 [0.7572, 0.7848]</td>
+<td>0.8661 [0.8159, 0.9097]</td>
+</tr>
+<tr>
+<td>B</td>
+<td>F4</td>
+<td>0.8091 [0.7961, 0.8221]</td>
+<td>0.8934 [0.8430, 0.9394]</td>
+</tr>
+</tbody>
+</table>
+<p>Against M1, F4 improved overall AUROC by 0.0355 [0.0222, 0.0492] for SqueezeNet and 0.0658 [0.0579, 0.0740] for ResNet-18. Versus the strongest planned ResNet-18 baseline M1+Trust, the improvement was 0.0383 [0.0319, 0.0445]. H6.1 passed all comparisons. H6.2 remained inconclusive on SqueezeNet (43 distinct stable error sources, eight in the noise condition). On ResNet-18, F4 improved stable AUROC over five baselines but the difference against M1+Trust was uncertain, 0.0273 [−0.0058, 0.0629]. H6.2 did not pass the conjunction.</p>
+<p>Under global F4 review, neither architecture caught a stable error in the three primary conditions. Proportional F4 on SqueezeNet gained 10 stable error occurrences and lost 14 other errors across conditions. On ResNet-18 it gained 33 and lost 43. Mean stable recall increased by 21.43 and 51.56 percentage points while mean overall recall changed by −0.16 and −0.38 points, respectively. The adjusted lower bounds on ResNet-18 stable recall gain and total recall change were +39.05 and −0.89 points. H6.3 passed on ResNet-18, while SqueezeNet lacked the prespecified subgroup support. The counts are condition-specific occurrences and may include the same source photo more than once.</p>
+<h2>6. Supplementary closest-prior comparisons</h2>
+<table>
+<thead>
+<tr>
+<th>Architecture</th>
+<th>Method</th>
+<th>Overall AUROC [95% CI]</th>
+<th>Stable AUROC [95% CI]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>F4</td>
+<td>0.7386 [0.7193, 0.7590]</td>
+<td>0.7422 [0.6309, 0.8357]</td>
+</tr>
+<tr>
+<td>A</td>
+<td>FALCON_fixed</td>
+<td>0.5714 [0.5475, 0.5950]</td>
+<td>0.4171 [0.2997, 0.5460]</td>
+</tr>
+<tr>
+<td>A</td>
+<td>FALCON_learned</td>
+<td>0.6825 [0.6616, 0.7035]</td>
+<td>0.5860 [0.4558, 0.7111]</td>
+</tr>
+<tr>
+<td>A</td>
+<td>DCF</td>
+<td>0.6336 [0.6103, 0.6568]</td>
+<td>0.6705 [0.5401, 0.7789]</td>
+</tr>
+<tr>
+<td>A</td>
+<td>ASRS</td>
+<td>0.4442 [0.4216, 0.4671]</td>
+<td>0.4519 [0.3286, 0.5775]</td>
+</tr>
+<tr>
+<td>B</td>
+<td>F4</td>
+<td>0.8091 [0.7961, 0.8221]</td>
+<td>0.8934 [0.8430, 0.9394]</td>
+</tr>
+<tr>
+<td>B</td>
+<td>FALCON_fixed</td>
+<td>0.7304 [0.7159, 0.7446]</td>
+<td>0.6672 [0.5930, 0.7449]</td>
+</tr>
+<tr>
+<td>B</td>
+<td>FALCON_learned</td>
+<td>0.8039 [0.7912, 0.8172]</td>
+<td>0.7815 [0.7121, 0.8494]</td>
+</tr>
+<tr>
+<td>B</td>
+<td>DCF</td>
+<td>0.7086 [0.6930, 0.7241]</td>
+<td>0.7701 [0.7079, 0.8286]</td>
+</tr>
+<tr>
+<td>B</td>
+<td>ASRS</td>
+<td>0.5712 [0.5532, 0.5886]</td>
+<td>0.5660 [0.4707, 0.6629]</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Architecture</th>
+<th>Comparison</th>
+<th>Overall Δ AUROC</th>
+<th>Stable Δ AUROC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>F4-FALCON_fixed</td>
+<td>0.1672 [0.1412, 0.1935]</td>
+<td>0.3251 [0.1905, 0.4447]</td>
+</tr>
+<tr>
+<td>A</td>
+<td>F4-FALCON_learned</td>
+<td>0.0561 [0.0367, 0.0757]</td>
+<td>0.1562 [0.0578, 0.2559]</td>
+</tr>
+<tr>
+<td>A</td>
+<td>F4-DCF</td>
+<td>0.1050 [0.0816, 0.1288]</td>
+<td>0.0717 [-0.0473, 0.2017]</td>
+</tr>
+<tr>
+<td>A</td>
+<td>F4-ASRS</td>
+<td>0.2944 [0.2637, 0.3254]</td>
+<td>0.2903 [0.1314, 0.4444]</td>
+</tr>
+<tr>
+<td>B</td>
+<td>F4-FALCON_fixed</td>
+<td>0.0787 [0.0651, 0.0928]</td>
+<td>0.2262 [0.1524, 0.2960]</td>
+</tr>
+<tr>
+<td>B</td>
+<td>F4-FALCON_learned</td>
+<td>0.0051 [-0.0061, 0.0163]</td>
+<td>0.1119 [0.0571, 0.1742]</td>
+</tr>
+<tr>
+<td>B</td>
+<td>F4-DCF</td>
+<td>0.1005 [0.0850, 0.1154]</td>
+<td>0.1233 [0.0492, 0.1963]</td>
+</tr>
+<tr>
+<td>B</td>
+<td>F4-ASRS</td>
+<td>0.2379 [0.2176, 0.2582]</td>
+<td>0.3275 [0.2271, 0.4234]</td>
+</tr>
+</tbody>
+</table>
+<p>FALCON-learned is the closest numerical comparator. For ResNet-18 its overall mean AUROC is 0.8039, versus 0.8091 for F4, a difference of 0.0051 [−0.0061, 0.0163]. The stable subgroup difference is 0.1119 [0.0571, 0.1742]. On SqueezeNet, the overall difference is 0.0561 [0.0367, 0.0757]. These retrospective intervals are descriptive and have no multiplicity adjustment. F4's overall superiority over the expanded comparison panel remains uncertain. The stability-specific result motivates a future independent comparison. The ASRS score was designed for subgroup characterization and its scalar ranking is an additional diagnostic.</p>
+<p>The external images were previously examined when these supplementary analyses were planned. We therefore treat the comparisons as retrospective evidence. Fixed classifiers and F4 parameters are preserved. FALCON-style uses the frozen classifier's standardized pooled vectors and training reference bank (ten neighbors, three mixing strengths). Its multiclass adaptation uses top-two probability margin, multiclass entropy, dominant neighbor-label fraction, prediction agreement, and original-class probability drift. The fixed equation and error-weighted logistic adaptation use the published structure, with η=1 and the shared clean validation C grid. It has no separately cross-fitted classifier library or calibration-clustering stage. DCF uses the published six operator types and settings at 96×96 and alpha 0.5, comparing maxima even when labels change. ASRS uses summed Euclidean raw pooled displacement for four rotations (±15°, ±30°), with gray padding and Oxford eligible clean validation quartiles. The classifiers' existing encoders replace RAD-DINO. This is an adapted sensitivity score rather than the original clinical cohort analysis. No additional encoder is used.</p>
+<h2>7. Mask exclusions and computational cost</h2>
+<table>
+<thead>
+<tr>
+<th>Architecture</th>
+<th>View</th>
+<th>Excluded high-confidence</th>
+<th>Error rate excluded</th>
+<th>Error rate included</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>clean</td>
+<td>337</td>
+<td>54.6%</td>
+<td>41.6%</td>
+</tr>
+<tr>
+<td>A</td>
+<td>blur</td>
+<td>404</td>
+<td>70.5%</td>
+<td>61.0%</td>
+</tr>
+<tr>
+<td>A</td>
+<td>noise</td>
+<td>459</td>
+<td>75.2%</td>
+<td>62.0%</td>
+</tr>
+<tr>
+<td>A</td>
+<td>motion</td>
+<td>339</td>
+<td>82.3%</td>
+<td>70.6%</td>
+</tr>
+<tr>
+<td>B</td>
+<td>clean</td>
+<td>596</td>
+<td>49.5%</td>
+<td>29.0%</td>
+</tr>
+<tr>
+<td>B</td>
+<td>blur</td>
+<td>504</td>
+<td>70.0%</td>
+<td>40.4%</td>
+</tr>
+<tr>
+<td>B</td>
+<td>noise</td>
+<td>818</td>
+<td>54.9%</td>
+<td>37.1%</td>
+</tr>
+<tr>
+<td>B</td>
+<td>motion</td>
+<td>473</td>
+<td>69.8%</td>
+<td>45.3%</td>
+</tr>
+</tbody>
+</table>
+<p>In every architecture-view combination at the primary threshold, excluded predictions had a higher error rate. ResNet-18 under Gaussian blur, for example, excluded 504 high-confidence predictions, of which 353 were incorrect (70.0%), compared with 40.4% errors in the included group. This selection effect restricts the reported detector performance to mask-eligible predictions. Error rates for excluded predictions were computed from original classifier logits and labels without estimating detector scores.</p>
+<table>
+<thead>
+<tr>
+<th>Architecture</th>
+<th>Batch</th>
+<th>Original ms</th>
+<th>Mask ms</th>
+<th>Probes/support ms</th>
+<th>All readouts ms</th>
+<th>Total ms</th>
+<th>ms/image</th>
+<th>Peak allocated MiB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>1</td>
+<td>2.33</td>
+<td>5.73</td>
+<td>18.43</td>
+<td>1.48</td>
+<td>28.18</td>
+<td>28.18</td>
+<td>71.8</td>
+</tr>
+<tr>
+<td>A</td>
+<td>32</td>
+<td>4.43</td>
+<td>61.39</td>
+<td>176.01</td>
+<td>14.02</td>
+<td>255.58</td>
+<td>7.99</td>
+<td>440.3</td>
+</tr>
+<tr>
+<td>B</td>
+<td>1</td>
+<td>3.32</td>
+<td>5.81</td>
+<td>22.70</td>
+<td>1.71</td>
+<td>34.07</td>
+<td>34.07</td>
+<td>111.6</td>
+</tr>
+<tr>
+<td>B</td>
+<td>32</td>
+<td>7.69</td>
+<td>62.37</td>
+<td>273.44</td>
+<td>13.86</td>
+<td>357.94</td>
+<td>11.19</td>
+<td>486.6</td>
+</tr>
+</tbody>
+</table>
+<p>Median batch-one end-to-end latency was 28.18 ms for SqueezeNet and 34.07 ms for ResNet-18, compared with 2.33 and 3.32 ms for original encoding and classifier output. At batch size 32 the corresponding total cost per image was about 7.99 and 11.19 ms. These measurements characterize the full feature extraction and combined baseline scoring implementation, including additional readouts, so they are an upper-path measurement rather than an isolated optimized F4 deployment. GPU peak allocated memory includes resident network tensors and transient tensors, and excludes CUDA allocator reservations.</p>
+<p>The accuracy and operational results apply to the mask-eligible population. Runtime measurement uses the local RTX 3050 GPU, includes original encoding, automatic segmentation, the frozen probe extraction and combined readout costs, and excludes model loading and disk decoding. Batch measurements use five warm runs per architecture and size. The annotation and automatic-mask tracks have different availability and accuracy characteristics.</p>
+<h2>8. Discussion and limitations</h2>
+<p>The overall AUROC improvement transfers across the evaluated architectures and external corruptions in this domain. A stable label is an observable prediction property and can coexist with wrong classification. The quota can recover stable errors that the global ranking misses, with an explicitly measured loss of other detections. Such a policy reflects priorities that must be defined with the intended reviewer.</p>
+<p>The dataset is limited to fine-grained pet breeds, the test domain only includes dogs, masks can exclude a disproportionately difficult subset, and pretrained-model exposure or same-animal overlap cannot be ruled out by perceptual screening. The classifier-training references can be unusually well fitted. The number of stable incorrect sources is limited. The comparison against original published benchmarks is indirect because the task, class count, mask inputs, perturbations, and resource cost differ. Intervals quantify sampling uncertainty conditional on fitted classifiers and detector parameters. Independent model fitting variability remains unmeasured. Stable-error subgroup benefits and the cost trade-off need wider confirmation. This work gives no guarantee of identifying every confident error.</p>
+<h2>9. Conclusion</h2>
+<p>A frozen classifier's behavior under controlled transformations and its spatially separated reference support jointly improve ranking of high-confidence classification failures in the planned external evaluation. Proportional review recovered otherwise unreviewed stable errors on ResNet-18 within the predefined overall recall tolerance. Performance in the sparse SqueezeNet subgroup remains uncertain.</p>
+<h2>References</h2>
+<ol>
+<li>Jiang et al. (2018), To Trust Or Not To Trust A Classifier. https://arxiv.org/abs/1805.11783</li>
+<li>Papernot and McDaniel (2018), Deep k-Nearest Neighbors. https://arxiv.org/abs/1803.04765</li>
+<li>Xiao et al. (2020), Noise or Signal. https://arxiv.org/abs/2006.09994</li>
+<li>Bahat and Shakhnarovich (2020), Classification Confidence Estimation with Test-Time Data-Augmentation. https://arxiv.org/abs/2006.16705</li>
+<li>He et al. (2022), Anomaly Detection with Test Time Augmentation and Consistency Evaluation. https://arxiv.org/abs/2206.02345</li>
+<li>Cenacchi et al. (2026), FALCON-Discover. https://arxiv.org/abs/2607.18278</li>
+<li>Kalita and Singh (2026), When Does Perturbation Consistency Add Information Beyond Softmax Confidence? https://arxiv.org/abs/2610.36640</li>
+<li>Shu et al. (2025), Uncovering Overconfident Failures in CXR Models via Augmentation-Sensitivity Risk Scoring. https://arxiv.org/abs/2510.01683</li>
+<li>Shin and Kim (2026), A Canary in the Neural Mine. https://arxiv.org/abs/2610.33063</li>
+<li>Jones et al. (2021), Selective Classification Can Magnify Disparities Across Groups. https://arxiv.org/abs/2010.14134</li>
+<li>Zou et al. (2020), A new dataset of dog breed images and a benchmark for fine-grained classification. https://cg.cs.tsinghua.edu.cn/ThuDogs/</li>
+<li>Parkhi et al. (2012), Cats and Dogs. https://www.robots.ox.ac.uk/~vgg/data/pets/</li>
+</ol>
+<h2>Reproducibility</h2>
+<p>The Phase 6 statistical replay archive contains cached outputs, cohort ledger and bootstrap code. Phase 7 source and score files contain supplementary analysis. Full image-level inference depends on the downloaded datasets and model weights in the local research workspace.</p></main></html>

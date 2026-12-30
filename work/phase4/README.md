@@ -1,0 +1,33 @@
+# Phase 4 reproducibility guide
+
+Open phase4.html locally for the report and actual nearest training photos. The results concern breed errors, so a cat assigned another cat breed is a failure. This exploratory pilot reuses the previously examined Oxford-IIIT Pet test set. There is no claim of novelty or generalization.
+
+## Reproduce the analysis from saved representations
+
+Use Python 3.13 with NumPy, SciPy, scikit-learn and threadpoolctl as recorded in requirements.txt. Run the following four files in order from the extracted folder.
+
+    python scores.py
+    python evaluate.py
+    python audit.py
+    python report.py
+
+This uses the saved normalized reference bank, query embeddings, prior scores, dropout probabilities and probe logits. No network access or neural training is needed. The original images in photos/ are unmodified examples from the Oxford-IIIT Pet archive. They illustrate nearest-neighbor identities. They are not the 96 by 96 numeric tensors. Source and licensing information is on the [Oxford dataset page](https://www.robots.ox.ac.uk/~vgg/data/pets/).
+
+Optional regeneration from the original project uses bank.py and photos.py. For those two steps only, use the original PyTorch and Pillow environment and a sibling factorial directory containing prepare.py, probes.py, images.tar.gz, the SqueezeNet weights, the prior pets.npz, original.npy, head.npz, det.npz, val.npz, test.npz, test_jpeg.npz, splits.csv and predictions.csv. Extraction does not refit the image classifier. The archived scores for M0 and Trust come from Phase 1. Existing Truth labels are not used at inference. Reference labels come from the classifier fit partition. See extraction.json for frozen weight checksums and probability replay differences. The original fixed detector settings and the exact decision rule are in protocol.md.
+
+## Data dictionary
+
+- bank.npz stores aligned normalized full and foreground feature arrays, training IDs, breed labels and names. Entries in det, val, test and test_jpeg contain the high-confidence queries only. The encoder produces a pooled embedding. We standardize using the stored training scale used by the classifier head and normalize to unit length. Pixels outside the protected pet and border are set to 0.5 for the foreground pass. Manual segmentation is privileged information.
+- predictions.csv includes all 1,856 eligible condition-specific predictions. The full and fg columns record support for the predicted breed (own), best alternative (alt and alt_sim), winner (best), signed disagreement (gap), global five-neighbor fraction supporting the original prediction (agree) and post hoc annotated class similarity and rank. A global neighbor vote is distinct from averaging the five nearest vectors separately in each breed.
+- neighbors.csv and class_support.csv include every stable correct or incorrect query at ≥90%, in both representation spaces. The ≥99% subgroup is included. The confidence column in predictions.csv identifies it. Test and JPEG rows may share a photo. The support values are cosine similarities, not probabilities.
+- ranking.csv reports AUROC, AP, denominators and intervals for all seven scalar scores in each condition and subgroup. AP is average precision. review.csv contains nine methods, including two allocation policies. stable_errors.csv records risk ranks and review flags for every stable error. decisions.csv contains every selection. Review quotas are computed on full eligible cohorts, never on errors only. M1+R-FG includes full and foreground R. A higher risk rank priority corresponds to a lower numerical rank.
+- paired.csv gives paired changes A minus B with conditional 95% percentile intervals. Recall changes are fractions. AP resampling respects equal scores. Bootstrap samples are shared within comparisons. review.csv uses the same 10% budget for every method, with no change to review list length. It records stable hits missed by both M1 and standalone Trust as a descriptive overlap count. No conditional model including both M1 and Trust was part of the requested method list.
+- validation_grid.csv shows all tested logistic regularizations. Only validation selected the C values. audit.json summarizes the independent cosine-distance, rank, AP and selection checks.
+
+## Related methods and comparability
+
+- [Jiang et al., NeurIPS 2018, Trust Score](https://arxiv.org/pdf/1805.11783) evaluate precision at score percentiles on MNIST, SVHN, CIFAR-10 and CIFAR-100, among other tasks. The VGG-16 networks reached 93.56% and 70.48% classification accuracy respectively on the two CIFAR benchmarks. The paper reports a weak CIFAR-100 result. Our existing Trust baseline uses the log of the inverse distance ratio on pooled full embeddings. For each breed it filters out training points above the 90th percentile of the tenth-neighbor distance. The sign is oriented toward errors. It has neither matched foreground references nor new threshold tuning.
+- [Papernot and McDaniel, 2018, Deep k-Nearest Neighbors](https://arxiv.org/abs/1803.04765) use multiple layers and calibration for confidence and interpretability. [Frosst et al., ICML 2019](https://proceedings.mlr.press/v97/frosst19a.html) examine representation entanglement and training losses. Neither is equivalent to scoring one frozen final embedding per view. Training changes and multi-layer models are outside this phase.
+- [Jones et al., ICLR 2021](https://arxiv.org/abs/2010.14134) show that average selective performance can conceal subgroup disparities. Their groups and accuracy-coverage objective differ from the behavior-defined no-flip subgroup here.
+- [Shin and Kim, CANARY preprint, 19 October 2026](https://arxiv.org/abs/2610.33063) is close prior work on confident failures. The authors report on 385 shift cells across five backbones and use a class-specific kNN score after PCA residualization with validation calibration and MSP fusion. The abstract reports matching or improving AUROC in 379 cells. This is a different score and protocol. We did not add it to the requested fixed list, so no best-method or originality claim follows. The present contribution under examination is the incremental information in a paired full and gray-background view on no-flip errors.
+- Phase 3 proportional allocation is a strong matched policy baseline. It uses the same M1 ranking within each group, reserving a review share equal to the stable proportion. B carries over 4/17 from prior validation. M1 uses 30 probes, whereas subgroup identification requires all 39. Foreground extraction reuses the existing full-gray intervention. The compute and access requirements of standalone scores differ, even though the review budgets and image pools match.

@@ -1,0 +1,5 @@
+condition,slots,M1,MSP,TTA_drop,TTA_MSR39,Trust
+Clean ≥90%,28,7,6,7,9,4
+Clean ≥99%,10,3,2,2,2,1
+JPEG ≥90%,16,2,2,5,3,4
+JPEG ≥99%,4,4,2,2,2,2

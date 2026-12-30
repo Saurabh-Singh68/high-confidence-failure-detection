@@ -1,0 +1,36 @@
+{
+  "choices": {
+    "B1": {
+      "C": 1.0,
+      "validation_auc": 0.7593821510297483
+    },
+    "B4": {
+      "C": 1.0,
+      "validation_auc": 0.7925629290617849
+    },
+    "F4": {
+      "C": 1.0,
+      "validation_auc": 0.8270022883295194
+    },
+    "B3": {
+      "w": 0.8899999999999999,
+      "n": 496,
+      "correct": 321
+    }
+  },
+  "candidate": "F4",
+  "policies": [
+    "global",
+    "proportional"
+  ],
+  "classifier_correct_reference_size": 2019,
+  "basis_rank": 384,
+  "k": 5,
+  "confidence_cutoffs": [
+    0.9,
+    0.99
+  ],
+  "review_fraction": 0.1,
+  "sha256": "7c873e22796e0b47e91ce4c88a992c0d1b9b6b372a6decd90659ae17145f8434",
+  "note": "Fixed a priori. Only C selected on Oxford validation. Unused Phase 5 calibration control excluded from testing."
+}

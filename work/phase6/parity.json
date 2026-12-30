@@ -1,0 +1,10 @@
+{
+  "n": 168,
+  "compared_columns": 46,
+  "excluded": "Two random dropout columns use a different fixed seed",
+  "changed_class": 0,
+  "changed_stability": 0,
+  "mean_abs": 1.616888604780155e-06,
+  "max_abs": 3.63985697431346e-05,
+  "max_support_diff": 4.3326268023280434e-07
+}

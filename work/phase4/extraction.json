@@ -1,0 +1,85 @@
+{
+  "det_full": {
+    "n": 380,
+    "maximum_probability_difference": 5.560567275519901e-07,
+    "changed_top_labels": 0
+  },
+  "det_foreground": {
+    "n": 380,
+    "maximum_probability_difference": 3.74002334424528e-06,
+    "changed_top_labels": 0
+  },
+  "val_full": {
+    "n": 168,
+    "maximum_probability_difference": 4.0863568884219603e-07,
+    "changed_top_labels": 0
+  },
+  "val_foreground": {
+    "n": 168,
+    "maximum_probability_difference": 1.318734502708807e-06,
+    "changed_top_labels": 0
+  },
+  "test_full": {
+    "n": 1181,
+    "maximum_probability_difference": 8.266560842518089e-07,
+    "changed_top_labels": 0
+  },
+  "test_foreground": {
+    "n": 1181,
+    "maximum_probability_difference": 2.507545586505344e-06,
+    "changed_top_labels": 0
+  },
+  "test_jpeg_full": {
+    "n": 675,
+    "maximum_probability_difference": 4.605242791555497e-07,
+    "changed_top_labels": 0
+  },
+  "test_jpeg_foreground": {
+    "n": 675,
+    "maximum_probability_difference": 1.9129532551342976e-06,
+    "changed_top_labels": 0
+  },
+  "weight_hashes_before_and_after": [
+    "b8a52dc049b60e4b6ab68ad0df457362afab8b6304b2febdc1650a5dab4d7e7b",
+    "3d08b676c1113076c069a978d35dfe4c4e30d02bcbc52796b330760aac99d547"
+  ],
+  "class_counts": [
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    53,
+    55,
+    54,
+    55,
+    50,
+    53,
+    55,
+    55,
+    55,
+    55,
+    55,
+    55,
+    54,
+    55,
+    54,
+    53,
+    55,
+    55,
+    55,
+    55,
+    55,
+    54,
+    55,
+    55,
+    55,
+    54,
+    55,
+    55,
+    55,
+    55
+  ]
+}
